@@ -17,7 +17,7 @@
       "Read(**/.env.*)",
       "Edit(~/.claude/**)",
       "Edit(~/.engram/**)",
-      "Edit(~/.dotfiles/**)"
+      "Edit(~/sway-dotfiles/**)"
     ],
     "defaultMode": "auto"
   },
