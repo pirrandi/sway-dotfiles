@@ -26,6 +26,7 @@ PKGS_BASE=(
   zsh zsh-autosuggestions zsh-history-substring-search zsh-syntax-highlighting
   git curl wget jq python eza fzf ripgrep fd bat zoxide git-delta base-devel
   earlyoom systembus-notify
+  bubblewrap socat  # sandbox de claude-work (failIfUnavailable)
 )
 PKGS_NVIM=(neovim lazygit tree-sitter-cli gcc make unzip nodejs npm shellcheck)
 PKGS_UTILS=(swappy cliphist wlsunset)
