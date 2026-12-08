@@ -160,3 +160,11 @@ _tmux_remote() {
 }
 ssh()  { _tmux_remote ssh "$@" }
 mosh() { _tmux_remote mosh "$@" }
+
+# SLSsteam: Add wrapper to PATH
+export PATH="$HOME/.local/share/SLSsteam/path:$PATH"
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:$HOME/.lmstudio/bin"
+# End of LM Studio CLI section
+
