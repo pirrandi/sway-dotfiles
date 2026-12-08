@@ -12,6 +12,7 @@
     ],
     "modules-right": [
         "custom/claude",
+        "custom/llm",
         "cpu",
         "memory",
         "temperature",
@@ -41,6 +42,13 @@
         "exec": "$HOME/.config/scripts/claude_usage.py",
         "interval": 300,
         "return-type": "json"
+    },
+    // GPU + LM Studio: modelo cargado y tokens/s en vivo (leidos del server-log).
+    "custom/llm": {
+        "exec": "$HOME/.config/scripts/llm-status.sh",
+        "interval": 2,
+        "return-type": "json",
+        "on-click": "alacritty -e btop"
     },
     "cpu": {
         "interval": 10,

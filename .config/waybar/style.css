@@ -57,6 +57,7 @@ window#waybar {
 #pulseaudio,
 #custom-mpris,
 #custom-vpn,
+#custom-llm,
 #network,
 #clock,
 #tray {
@@ -105,6 +106,18 @@ window#waybar {
 }
 
 #network.disconnected {
+    color: #cc3333;
+}
+
+#custom-llm.idle {
+    color: #666666;
+}
+
+#custom-llm.generating {
+    color: #33cc66;
+}
+
+#custom-llm.error {
     color: #cc3333;
 }
 
