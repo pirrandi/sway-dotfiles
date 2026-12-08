@@ -161,7 +161,7 @@ _tmux_remote() {
 ssh()  { _tmux_remote ssh "$@" }
 mosh() { _tmux_remote mosh "$@" }
 
-# SLSsteam: Add wrapper to PATH
+# SLSsteam: prepend so its steam wrapper shadows /usr/bin/steam (dir only holds `steam`)
 export PATH="$HOME/.local/share/SLSsteam/path:$PATH"
 
 # Added by LM Studio CLI (lms)
