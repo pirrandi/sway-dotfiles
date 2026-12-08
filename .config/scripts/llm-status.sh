@@ -13,6 +13,14 @@ json_escape() {
     printf '%s' "${s//$'\n'/\\n}"
 }
 
+# Pango markup escape for text that comes from LM Studio.
+markup_escape() {
+    # Quoted replacements: bash 5.2 expands a bare & to the matched text.
+    local s=${1//&/'&amp;'}
+    s=${s//</'&lt;'}
+    printf '%s' "${s//>/'&gt;'}"
+}
+
 IFS=', ' read -r vram_used vram_total gpu_util < <(
     nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu \
         --format=csv,noheader,nounits 2>/dev/null
@@ -43,7 +51,7 @@ if [ "$color" = "-" ]; then
 else
     text="<span color='$color'>$gpu_part</span>"
 fi
-tooltip="VRAM: ${vram_used}/${vram_total} MiB (${pct}%)\nGPU: ${gpu_util}%"
+tooltip="VRAM: ${vram_used}/${vram_total} MiB (${pct}%)"$'\n'"GPU: ${gpu_util}%"
 class="idle"
 
 # Only query lms when the app is already running: lms can boot the daemon
@@ -55,10 +63,9 @@ if pgrep -x lm-studio >/dev/null; then
     if [ -n "$models" ]; then
         class="loaded"
         first=${models%%$'\n'*}
-        name=${first%%$'\t'*}; name=${name//&/&amp;}; name=${name//</&lt;}
-        text+=" · ${name//>/&gt;}"
+        text+=" · $(markup_escape "${first%%$'\t'*}")"
         while IFS=$'\t' read -r id quant ctx status; do
-            tooltip+="\n\n${id}\n  ${quant} · ctx ${ctx} · ${status}"
+            tooltip+=$'\n\n'"$(markup_escape "$id")"$'\n'"  $(markup_escape "$quant") · ctx ${ctx} · $(markup_escape "$status")"
         done <<<"$models"
 
         # Newest log file holds the llama-server timing lines.
@@ -70,7 +77,7 @@ if pgrep -x lm-studio >/dev/null; then
                 if [ "$age" -le "$FRESH_SECS" ]; then
                     tps=${BASH_REMATCH[2]%.*}
                     text+=" · ${tps}t/s"
-                    tooltip+="\n\nGenerating: ${BASH_REMATCH[2]} t/s"
+                    tooltip+=$'\n\n'"Generating: ${BASH_REMATCH[2]} t/s"
                     class="generating"
                 fi
             fi
@@ -79,4 +86,4 @@ if pgrep -x lm-studio >/dev/null; then
 fi
 
 printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' \
-    "$(json_escape "$text")" "$tooltip" "$class"
+    "$(json_escape "$text")" "$(json_escape "$tooltip")" "$class"
