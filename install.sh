@@ -209,6 +209,11 @@ if $BLACKARCH; then
   STRAP_DIR=$(mktemp -d)
   curl -fsSL -o "$STRAP_DIR/strap.sh" https://blackarch.org/strap.sh ||
     die "No se pudo descargar strap.sh de BlackArch."
+  # SHA-256 publicado en https://blackarch.org/downloads.html; si BlackArch
+  # actualiza strap.sh, hay que revisarlo y actualizar este valor.
+  STRAP_SHA256=dc0737cc75d64d03e9ec2212f989f17cdcf0162c2db5980e256093e293abfb8b
+  echo "$STRAP_SHA256  $STRAP_DIR/strap.sh" | sha256sum --check --status ||
+    die "El checksum de strap.sh no coincide; no se ejecutó. Compáralo con https://blackarch.org/downloads.html"
   chmod +x "$STRAP_DIR/strap.sh"
   sudo "$STRAP_DIR/strap.sh" 2>&1 | tee -a "$LOG" ||
     die "Falló la configuración de BlackArch. Log completo: $LOG"
