@@ -142,7 +142,7 @@ alias tm='tmux new-session -A -s main'
 # cada cliente elige su propia ventana activa)
 alias tphone='tmux new-session -A -t main -s phone'
 
-# ssh/mosh dentro de tmux: tiñe el panel de rojo mientras dura la conexión
+# ssh/mosh dentro de tmux: usa fondo azul petróleo y letras verdes mientras dura la conexión
 _tmux_remote() {
   if [[ -z $TMUX ]]; then
     command "$@"
@@ -150,11 +150,11 @@ _tmux_remote() {
   fi
   local rc
   {
-    tmux select-pane -P 'bg=#1f0f16' -T "$*"
+    tmux select-pane -P 'bg=#0b1a20,fg=#25be6a' -T "$*"
     command "$@"
     rc=$?
   } always {
-    tmux select-pane -P 'bg=default'
+    tmux select-pane -P 'bg=default,fg=default'
   }
   return $rc
 }

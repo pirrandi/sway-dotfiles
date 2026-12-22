@@ -157,7 +157,7 @@ Alacritty abre siempre la sesión persistente `main` de tmux. Si `main` ya está
 | `tphone` | Sesión agrupada con `main`: comparte las ventanas pero elige su propia ventana activa (para el teléfono) |
 
 - La barra se pone roja (`SSH`) cuando la sesión llega por SSH.
-- `ssh` y `mosh` tiñen de rojo el panel mientras dura la conexión.
+- `ssh` y `mosh` ponen el panel con fondo azul petróleo y letras verdes mientras dura la conexión.
 
 ### Acceso desde el teléfono
 
