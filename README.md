@@ -42,7 +42,7 @@ El instalador es interactivo: **primero pregunta todo, muestra un resumen y solo
 
 | Pregunta | Por defecto |
 |----------|-------------|
-| Componentes opcionales: Neovim + LazyVim, utilidades (portapapeles, luz azul, swappy, warpd), VPN WireGuard, Flatpak, Tidal, MangoHud, OTPClient | Todos menos Tidal y OTPClient |
+| Componentes opcionales: Neovim + LazyVim, utilidades (portapapeles, luz azul, swappy, warpd), VPN WireGuard, Flatpak, Spotify, MangoHud, OTPClient | Todos menos OTPClient |
 | Instalar `yay` para acceder a AUR (solo si no está) | Sí |
 | Agregar los repositorios de BlackArch (solo el repo, sin herramientas) | No |
 | Herramientas de invitado (solo si detecta una VM: VMware, VirtualBox, QEMU/KVM) | Sí |
@@ -118,7 +118,7 @@ Los workspaces se agrupan en **contextos** (`personal`, `work`, …). Cada conte
 | `Super+Shift+A` | Elegir salida de audio |
 | `Super+Ctrl+Space` | Cambiar distribución de teclado (us / latam) |
 | `Super+Alt+C/X/G/S` | warpd: mouse con teclado (normal / hint / grid / screen); `Esc` para salir |
-| `Super+O` / `Super+Alt+M` | Scratchpad: OTPClient / Tidal |
+| `Super+O` / `Super+Alt+M` | Scratchpad: OTPClient / Spotify |
 
 ### tmux
 

@@ -33,18 +33,18 @@ PKGS_UTILS=(swappy cliphist wlsunset)
 PKGS_VPN=(wireguard-tools)
 PKGS_FLATPAK=(flatpak)
 PKGS_GAMING=(mangohud)
+PKGS_SPOTIFY=(spotify-launcher)
 
 AUR_BASE=(swaylock-effects)
 AUR_UTILS=(warpd-wayland)
 AUR_OTP=(otpclient)
-AUR_TIDAL=(tidal-hifi-bin)
 
 # Componentes opcionales (etiqueta visible en el menú)
 C_NVIM="Neovim + LazyVim"
 C_UTILS="Utilidades: portapapeles, luz azul, swappy, warpd"
 C_VPN="VPN WireGuard"
 C_FLATPAK="Flatpak + Flathub"
-C_TIDAL="Tidal (AUR)"
+C_SPOTIFY="Spotify"
 C_GAMING="Gaming: MangoHud"
 C_OTP="OTPClient (AUR)"
 
@@ -112,13 +112,13 @@ info "La base de Sway siempre se instala. Espacio marca o desmarca, Enter confir
 COMPONENTS=$(gum choose --no-limit --height 10 \
   --header "¿Qué más quieres instalar?" \
   --header.foreground "$ACCENT" --cursor.foreground "$ACCENT" --selected.foreground "$OK" \
-  --selected "$C_NVIM,$C_UTILS,$C_VPN,$C_FLATPAK,$C_GAMING" \
-  "$C_NVIM" "$C_UTILS" "$C_VPN" "$C_FLATPAK" "$C_TIDAL" "$C_GAMING" "$C_OTP") || true
+  --selected "$C_NVIM,$C_UTILS,$C_VPN,$C_FLATPAK,$C_SPOTIFY,$C_GAMING" \
+  "$C_NVIM" "$C_UTILS" "$C_VPN" "$C_FLATPAK" "$C_SPOTIFY" "$C_GAMING" "$C_OTP") || true
 
 INSTALL_YAY=false
 if ! command -v yay >/dev/null; then
   section "AUR"
-  info "swaylock-effects (y warpd/OTPClient/Tidal si los elegiste) vienen de AUR."
+  info "swaylock-effects (y warpd/OTPClient si los elegiste) vienen de AUR."
   if gum confirm "¿Instalar yay para acceder a AUR?" --prompt.foreground "$ACCENT"; then
     INSTALL_YAY=true
   else
@@ -193,7 +193,7 @@ selected "$C_VPN"     && PKGS+=("${PKGS_VPN[@]}")
 selected "$C_FLATPAK" && PKGS+=("${PKGS_FLATPAK[@]}")
 selected "$C_GAMING"  && PKGS+=("${PKGS_GAMING[@]}")
 selected "$C_OTP"     && AUR+=("${AUR_OTP[@]}")
-selected "$C_TIDAL"   && AUR+=("${AUR_TIDAL[@]}")
+selected "$C_SPOTIFY" && PKGS+=("${PKGS_SPOTIFY[@]}")
 
 # pipewire-pulse reemplaza a pulseaudio; con --noconfirm el conflicto abortaría
 if pacman -Qq pulseaudio &>/dev/null; then
@@ -285,13 +285,6 @@ for f in .zshrc .p10k.zsh; do
   [ -f "$DOTFILES_DIR/$f" ] && link "$DOTFILES_DIR/$f" "$HOME/$f" && LINKED+=("$f")
 done
 ok "Symlinks creados: ${LINKED[*]}"
-
-# Tidal guarda cookies y caché en ~/.config/tidal-hifi: solo se enlaza themes/.
-if selected "$C_TIDAL"; then
-  mkdir -p "$HOME/.config/tidal-hifi"
-  link "$DOTFILES_DIR/tidal-hifi/themes" "$HOME/.config/tidal-hifi/themes"
-  ok "Tema Carbonfox de Tidal enlazado"
-fi
 
 # Discord: el mismo CSS sirve para cualquier cliente modificado que esté instalado.
 for client in vesktop Vencord Equicord BetterDiscord; do
