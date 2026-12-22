@@ -114,7 +114,7 @@ Los workspaces se agrupan en **contextos** (`personal`, `work`, …). Cada conte
 | `Super+Shift+S` | Captura de un área solo al portapapeles |
 | `Super+Ctrl+S` | Captura de un área → editor swappy |
 | `Super+Shift+V` | Historial del portapapeles |
-| `Super+Space` | Complementos: filtro de luz azul, historial del portapapeles, no molestar |
+| `Super+Space` | Complementos: filtro de luz azul, historial del portapapeles (activar o borrar), no molestar |
 | `Super+Shift+A` | Elegir salida de audio |
 | `Super+Ctrl+Space` | Cambiar distribución de teclado (us / latam) |
 | `Super+Alt+C/X/G/S` | warpd: mouse con teclado (normal / hint / grid / screen); `Esc` para salir |
@@ -190,7 +190,8 @@ Sin una Nerd Font los iconos se ven como cuadros o signos de interrogación.
 |-----|-------|
 | Monitores y asignación de workspaces | `~/.config/sway/config.d/output.conf` (no versionado) |
 | Contextos | `~/.config/scripts/contexts.txt` (no versionado) |
-| Perfiles de VPN (WireGuard) | `PROFILES` en `.config/scripts/wg-status.sh` |
+| Perfiles de VPN (WireGuard) | `~/.config/scripts/vpn-profiles.txt`, uno por línea (no versionado) |
+| Límite del historial del portapapeles | `.config/cliphist/config` |
 | Sensor de temperatura | `hwmon-path-abs` en `.config/waybar/config.jsonc` |
 | Distribuciones de teclado | `.config/sway/config.d/input.conf` |
 | Plugins de Neovim | `.config/nvim/lua/plugins/` |

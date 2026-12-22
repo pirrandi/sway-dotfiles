@@ -6,6 +6,9 @@
 
 # Estado de usuario (se regenera con defaults)
 .config/scripts/contexts.txt
+
+# Perfiles de VPN de esta máquina
+.config/scripts/vpn-profiles.txt
 .config/scripts/__pycache__/
 
 # Caché local de herramientas de IA

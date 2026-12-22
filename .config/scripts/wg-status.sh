@@ -1,10 +1,14 @@
 #!/bin/bash
-PROFILES=(cl-scl-wg-001 peer5 peer9)
+# Perfiles de WireGuard, uno por línea (archivo local, no versionado)
+PROFILES_FILE="$HOME/.config/scripts/vpn-profiles.txt"
+PROFILES=()
+[ -r "$PROFILES_FILE" ] && mapfile -t PROFILES < <(grep -vE '^[[:space:]]*(#|$)' "$PROFILES_FILE")
 
 # One `systemctl is-active` call for every profile at once instead of one per
 # profile: this runs on the waybar poll, so it is the hot path of this script.
 active_profile() {
     local units=() states=() i
+    [ "${#PROFILES[@]}" -gt 0 ] || return
     for p in "${PROFILES[@]}"; do units+=("wg-quick@${p}.service"); done
     mapfile -t states < <(systemctl is-active "${units[@]}" 2>/dev/null)
     for i in "${!PROFILES[@]}"; do

@@ -1,6 +1,9 @@
 #!/bin/bash
 # Menú de addons togglables (wlsunset, cliphist, no molestar)
 
+# El historial del portapapeles puede contener secretos: solo legible por el usuario
+umask 077
+
 is_on() { pgrep -f "$1" >/dev/null; }
 
 sunset_on=$(is_on "wlsunset" && echo on || echo off)
@@ -9,11 +12,12 @@ dnd_on=$(makoctl mode 2>/dev/null | grep -q dnd && echo on || echo off)
 
 OPT_SUNSET=" Filtro luz azul"
 OPT_CLIPHIST=" Historial portapapeles"
+OPT_WIPE="󰆴 Borrar historial del portapapeles"
 OPT_DND=" No molestar"
 
-OPTIONS="$OPT_SUNSET [$sunset_on]\n$OPT_CLIPHIST [$cliphist_on]\n$OPT_DND [$dnd_on]"
+OPTIONS="$OPT_SUNSET [$sunset_on]\n$OPT_CLIPHIST [$cliphist_on]\n$OPT_WIPE\n$OPT_DND [$dnd_on]"
 
-CHOICE=$(echo -e "$OPTIONS" | wofi --show dmenu --prompt "Addons:" --width 300 --height 200)
+CHOICE=$(echo -e "$OPTIONS" | wofi --show dmenu --prompt "Addons:" --width 340 --height 240)
 
 case "$CHOICE" in
     "$OPT_SUNSET"*)
@@ -40,6 +44,13 @@ case "$CHOICE" in
             wl-paste --type image --watch cliphist store &
             disown
             notify-send "Historial portapapeles" "Activado" -t 1500
+        fi
+        ;;
+    "$OPT_WIPE")
+        if cliphist wipe; then
+            notify-send "Historial portapapeles" "Borrado" -t 1500
+        else
+            notify-send "Historial portapapeles" "No se pudo borrar" -u critical
         fi
         ;;
     "$OPT_DND"*)
