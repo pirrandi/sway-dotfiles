@@ -77,7 +77,7 @@ Los workspaces se agrupan en **contextos** (`personal`, `work`, …). Cada conte
 
 `Super+Shift+D` abre el menú de apariencia. Todo se aplica al instante y se recuerda entre sesiones.
 
-- **Temas**: Carbonfox, Catppuccin Mocha, Gruvbox, Phosphor (casi negro, con acento verde) y Rosé Pine. Cambian los colores de Sway, Waybar, Wofi, Mako, Swaylock, Alacritty, tmux y Neovim (en las ventanas de Neovim nuevas), y recolorean el wallpaper.
+- **Temas**: Carbonfox, Catppuccin Mocha, Gruvbox, Phosphor (casi negro, con acento verde), Rosé Pine y VT220 (terminal clásica: fósforo verde sobre negro, sin imagen de fondo). Cambian los colores de Sway, Waybar, Wofi, Mako, Swaylock, Alacritty, tmux y Neovim (en las ventanas de Neovim nuevas), y recolorean el wallpaper.
 - **Barras**: la principal y una segunda opcional (`Super+Shift+B`), cada una con su posición (arriba, abajo, izquierda, derecha), tamaño y monitor. Si la segunda está en todos los monitores, se lleva los módulos del sistema y el reproductor.
 
 También desde la terminal:
@@ -90,7 +90,7 @@ También desde la terminal:
 ~/.config/scripts/appearance.py bar second output DP-1     # all: todos los monitores
 ```
 
-**Agregar un tema**: copia un archivo de `.config/themes/palettes/` y cambia sus colores; aparece solo en el menú. Para usar un wallpaper propio en un tema, guárdalo como `~/Pictures/wallpapers/<tema>.png` (o `.jpg`).
+**Agregar un tema**: copia un archivo de `.config/themes/palettes/` y cambia sus colores; aparece solo en el menú. Para usar un wallpaper propio en un tema, guárdalo como `~/Pictures/wallpapers/<tema>.png` (o `.jpg`); con `wallpaper_solid = true` en la paleta queda un color liso.
 
 Los colores se editan en `palettes/` y su uso en `templates/`; `themes/current/` se genera y no se versiona. Después de editar: `appearance.py apply`. Tests: `python3 -m unittest discover -s tests`.
 

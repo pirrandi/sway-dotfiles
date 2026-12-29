@@ -182,7 +182,7 @@ def render_wallpaper(theme, palette):
         if custom.is_file():
             return f'"{custom}" fill'
     solid = f"{colors['bg']} solid_color"
-    if not BASE_WALLPAPER.is_file():
+    if palette.get("wallpaper_solid") or not BASE_WALLPAPER.is_file():
         return solid
     tint = palette.get("wallpaper_tint")
     if not tint:

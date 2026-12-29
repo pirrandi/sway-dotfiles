@@ -1,0 +1,41 @@
+# Old-school green phosphor terminal: pure black, monochrome text, reverse video for
+# highlights. Amber and red are reserved for warnings and errors.
+name = "VT220"
+nvim = "vt220"
+# Plain background color instead of the base wallpaper
+wallpaper_solid = true
+
+[colors]
+bg = "#000000"
+bg_dark = "#000000"
+surface = "#0f2414"
+border = "#1f4a2b"
+muted = "#528760"
+subtle = "#73b482"
+fg = "#8fd6a0"
+fg_bright = "#c4f5ce"
+accent = "#41d867"
+accent2 = "#ffb000"
+accent3 = "#5fd7af"
+red = "#ff5f56"
+green = "#41d867"
+yellow = "#ffb000"
+on_accent = "#000000"
+
+[ansi]
+black = "#0f2414"
+red = "#ff5f56"
+green = "#41d867"
+yellow = "#ffb000"
+blue = "#5fa8d7"
+magenta = "#b78fd0"
+cyan = "#5fd7af"
+white = "#8fd6a0"
+bright_black = "#528760"
+bright_red = "#ff8a80"
+bright_green = "#7bf09a"
+bright_yellow = "#ffcc55"
+bright_blue = "#8cc6ea"
+bright_magenta = "#d0b0e4"
+bright_cyan = "#8cecca"
+bright_white = "#c4f5ce"

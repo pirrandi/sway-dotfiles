@@ -46,7 +46,7 @@ class AppearanceTest(unittest.TestCase):
     def test_every_theme_renders_every_template_without_leftover_tokens(self):
         themes = self.run_cli("theme").stdout.split()
         themes = [t for t in themes if t not in ("*",)]
-        self.assertEqual(set(themes), {"carbonfox", "catppuccin-mocha", "gruvbox", "phosphor", "rose-pine"})
+        self.assertEqual(set(themes), {"carbonfox", "catppuccin-mocha", "gruvbox", "phosphor", "rose-pine", "vt220"})
         templates = {p.name for p in (REPO / ".config/themes/templates").iterdir()}
         for theme in themes:
             self.run_cli("theme", theme)
@@ -205,6 +205,15 @@ class AppearanceTest(unittest.TestCase):
             subprocess.run([shutil.which("python3"), str(SCRIPT), *args], env=env, check=True)
             self.assertIn("client.focused", log.read_text())
             self.assertIn("bar-launch.sh", log.read_text())
+
+    def test_wallpaper_is_solid_when_the_theme_asks_for_it(self):
+        (self.tmp / "Pictures").mkdir()
+        image = self.tmp / "Pictures/wallpaper.jpg"
+        image.write_bytes(b"")
+        self.run_cli("theme", "vt220")
+        self.assertIn("output * bg #000000 solid_color", (self.current / "sway.conf").read_text())
+        self.run_cli("theme", "carbonfox")
+        self.assertIn(f'output * bg "{image}" fill', (self.current / "sway.conf").read_text())
 
     def test_theme_change_wakes_terminals_that_only_watch_the_main_config(self):
         main = self.config / "alacritty/alacritty.toml"
