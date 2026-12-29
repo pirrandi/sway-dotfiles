@@ -21,6 +21,14 @@
 # Workspaces por contexto — el nombre debe coincidir EXACTO con el cero-padding
 # que genera ~/.config/scripts/ws.sh (ej: personal:01, no personal:1), si no
 # la asignación de monitor queda muerta y sway decide solo.
+#
+# Cada monitor tiene sus propios workspaces, sin importar cuál tenga el foco:
+# el secundario tiene uno solo y fijo, y todos los contextos viven en el
+# principal. Al arrancar, sway usa la primera asignación de cada monitor como
+# workspace inicial, lo que evita los "1" y "2" por defecto (ws.sh no llega a
+# ellos). En este ejemplo: eDP-1 principal, HDMI-A-2 secundario.
+# workspace secondary output HDMI-A-2
+
 # workspace personal:01 output eDP-1
 # workspace personal:02 output eDP-1
 # workspace personal:03 output eDP-1
@@ -30,7 +38,7 @@
 # workspace personal:07 output eDP-1
 # workspace personal:08 output eDP-1
 # workspace personal:09 output eDP-1
-# workspace personal:10 output HDMI-A-2
+# workspace personal:10 output eDP-1
 
 # workspace work:01 output eDP-1
 # workspace work:02 output eDP-1
@@ -41,4 +49,4 @@
 # workspace work:07 output eDP-1
 # workspace work:08 output eDP-1
 # workspace work:09 output eDP-1
-# workspace work:10 output HDMI-A-2
+# workspace work:10 output eDP-1
