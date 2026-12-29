@@ -99,6 +99,29 @@ class AppearanceTest(unittest.TestCase):
             self.assertRegex(second["custom/mpris"]["exec"], r"/mpris-marquee\.sh 50$")
         self.assertEqual(second["custom/mpris"]["rotate"], 90)
 
+    def marquee(self, track, width, frames):
+        """First frames of the now-playing text for a fake player."""
+        fake = self.tmp / "bin"
+        fake.mkdir(exist_ok=True)
+        (fake / "playerctl").write_text(f"#!/bin/sh\necho 'Playing|{track}'\nexec sleep 30\n")
+        (fake / "playerctl").chmod(0o755)
+        env = {"PATH": f"{fake}:/usr/bin", "LC_ALL": "C.UTF-8"}
+        script = str(REPO / ".config/scripts/mpris-marquee.sh")
+        with subprocess.Popen([script, str(width)], env=env, stdout=subprocess.PIPE, text=True) as process:
+            texts = []
+            while len(texts) < frames:
+                if text := json.loads(process.stdout.readline())["text"]:
+                    texts.append(text.removeprefix("▶ "))
+            process.terminate()
+        return texts
+
+    def test_track_scrolls_even_when_it_fits(self):
+        # "A - Bcd" padded to 9 columns, one step per frame, at a constant width
+        self.assertEqual(self.marquee("A|Bcd", 9, 4), ["A - Bcd  ", " - Bcd  A", "- Bcd  A ", " Bcd  A -"])
+
+    def test_long_track_still_scrolls_with_a_separator(self):
+        self.assertEqual(self.marquee("A|Bcdefg", 6, 2), ["A - Bc", " - Bcd"])
+
     def test_bar_limited_to_one_monitor_keeps_main_bar_complete(self):
         self.run_cli("bar", "second", "toggle")
         self.run_cli("bar", "second", "output", "DP-1")

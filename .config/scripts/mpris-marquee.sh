@@ -1,10 +1,10 @@
 #!/bin/bash
 # Waybar custom/mpris: shows the active MPRIS player and scrolls the
-# artist/title horizontally when it doesn't fit in WIDTH chars.
+# artist/title horizontally in a window of WIDTH chars, even if it would fit.
 # Usage: mpris-marquee.sh [width]
 #
 # Event-driven: `playerctl --follow` pushes one line per status/metadata change,
-# so this loop only wakes up to advance the marquee on long titles, and idles
+# so this loop only wakes up to advance the marquee, and idles
 # on a slow heartbeat while nothing is playing. The previous version polled four
 # separate `playerctl` processes plus `sed`/`tr` every 0.4s, measured at ~28ms
 # per tick (~7% of one core) burning permanently even when the text was static.
@@ -78,23 +78,24 @@ render() {
         return
     fi
 
-    local display icon cls len loop llen start end
-    len=${#text}
-    if [ "$len" -le "$WIDTH" ]; then
-        display=$text
+    local display icon cls loop llen start end
+    if [ "${#text}" -lt "$WIDTH" ]; then
+        # It fits: pad to the full width, so it leaves on the left and comes back
+        # in on the right without the module changing size
+        printf -v loop '%s%*s' "$text" "$(( WIDTH - ${#text} ))" ""
     else
         loop="${text}${GAP}"
-        llen=${#loop}
-        start=$(( pos % llen ))
-        end=$(( start + WIDTH ))
-        if [ "$end" -le "$llen" ]; then
-            display="${loop:start:WIDTH}"
-        else
-            display="${loop:start}${loop:0:end-llen}"
-        fi
-        pos=$(( pos + 1 ))
-        scrolling=1
     fi
+    llen=${#loop}
+    start=$(( pos % llen ))
+    end=$(( start + WIDTH ))
+    if [ "$end" -le "$llen" ]; then
+        display="${loop:start:WIDTH}"
+    else
+        display="${loop:start}${loop:0:end-llen}"
+    fi
+    pos=$(( pos + 1 ))
+    scrolling=1
 
     icon="▶"
     cls="playing"
