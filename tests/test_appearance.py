@@ -46,7 +46,7 @@ class AppearanceTest(unittest.TestCase):
     def test_every_theme_renders_every_template_without_leftover_tokens(self):
         themes = self.run_cli("theme").stdout.split()
         themes = [t for t in themes if t not in ("*",)]
-        self.assertEqual(set(themes), {"carbonfox", "catppuccin-mocha", "gruvbox", "phosphor", "rose-pine", "vt220"})
+        self.assertEqual(set(themes), {"carbonfox", "catppuccin-mocha", "green-screen", "gruvbox", "phosphor", "rose-pine", "vt220"})
         templates = {p.name for p in (REPO / ".config/themes/templates").iterdir()}
         for theme in themes:
             self.run_cli("theme", theme)

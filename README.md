@@ -77,7 +77,7 @@ Los workspaces se agrupan en **contextos** (`personal`, `work`, …). Cada conte
 
 `Super+Shift+D` abre el menú de apariencia. Todo se aplica al instante y se recuerda entre sesiones.
 
-- **Temas**: Carbonfox, Catppuccin Mocha, Gruvbox, Phosphor (casi negro, con acento verde), Rosé Pine y VT220 (terminal clásica: fósforo verde sobre negro, sin imagen de fondo). Cambian los colores de Sway, Waybar, Wofi, Mako, Swaylock, Alacritty, tmux y Neovim (en las ventanas de Neovim nuevas), y recolorean el wallpaper.
+- **Temas**: Carbonfox, Catppuccin Mocha, Green Screen (`#00ff00` sobre negro, casi monocromo), Gruvbox, Phosphor (casi negro, con acento verde), Rosé Pine y VT220 (terminal clásica: fósforo verde sobre negro, sin imagen de fondo). Cambian los colores de Sway, Waybar, Wofi, Mako, Swaylock, Alacritty, tmux y Neovim (en las ventanas de Neovim nuevas), y recolorean el wallpaper.
 - **Barras**: la principal y una segunda opcional (`Super+Shift+B`), cada una con su posición (arriba, abajo, izquierda, derecha), tamaño y monitor. Si la segunda está en todos los monitores, se lleva los módulos del sistema y el reproductor.
 
 También desde la terminal:

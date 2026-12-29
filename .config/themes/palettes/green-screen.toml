@@ -1,0 +1,41 @@
+# Default terminal green on black. Every color is a shade of green except red and
+# yellow, kept so errors and warnings stay visible.
+name = "Green Screen"
+nvim = "green-screen"
+# Plain background color instead of the base wallpaper
+wallpaper_solid = true
+
+[colors]
+bg = "#000000"
+bg_dark = "#000000"
+surface = "#003300"
+border = "#006600"
+muted = "#009900"
+subtle = "#00cc00"
+fg = "#00ff00"
+fg_bright = "#aaffaa"
+accent = "#00ff00"
+accent2 = "#aaffaa"
+accent3 = "#66ff66"
+red = "#ff5555"
+green = "#00ff00"
+yellow = "#ffff55"
+on_accent = "#000000"
+
+[ansi]
+black = "#003300"
+red = "#ff5555"
+green = "#00ff00"
+yellow = "#ffff55"
+blue = "#00cc00"
+magenta = "#66ff66"
+cyan = "#33dd33"
+white = "#00ff00"
+bright_black = "#009900"
+bright_red = "#ff8888"
+bright_green = "#66ff66"
+bright_yellow = "#ffffaa"
+bright_blue = "#33ff33"
+bright_magenta = "#99ff99"
+bright_cyan = "#77ff77"
+bright_white = "#aaffaa"

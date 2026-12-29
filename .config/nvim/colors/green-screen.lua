@@ -1,0 +1,30 @@
+-- Same palette as ~/.config/themes/palettes/green-screen.toml (keep both in sync).
+-- Syntax is told apart by brightness only; red and yellow are left to diagnostics.
+require("util.fox").load("green-screen", {
+  black = "#003300",
+  red = "#ff5555",
+  green = "#00cc00",
+  yellow = "#ffff55",
+  blue = "#66ff66",
+  magenta = "#aaffaa",
+  cyan = "#33dd33",
+  white = "#00ff00",
+  orange = "#66ff66",
+  pink = "#99ff99",
+  comment = "#009900",
+  bg0 = "#000000",
+  bg1 = "#000000",
+  bg2 = "#001a00",
+  bg3 = "#002600",
+  bg4 = "#006600",
+  fg0 = "#aaffaa",
+  fg1 = "#00ff00",
+  fg2 = "#00cc00",
+  fg3 = "#007a00",
+  sel0 = "#003300",
+  sel1 = "#005500",
+}, {
+  builtin0 = "#aaffaa",
+  builtin1 = "#aaffaa",
+  type = "#66ff66",
+})
