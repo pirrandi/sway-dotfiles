@@ -88,6 +88,17 @@ class AppearanceTest(unittest.TestCase):
             self.assertNotIn("height" if vertical else "width", second)
             self.assertEqual("rotate" in second.get("cpu", {}), vertical)
 
+    def test_now_playing_is_wider_on_the_second_bar(self):
+        self.run_cli("bar", "second", "toggle")
+        self.run_cli("bar", "second", "output", "DP-1")
+        for position in ("bottom", "left"):
+            self.run_cli("bar", "second", "position", position)
+            main, second = self.bars()
+            self.assertIn("custom/mpris", main["modules-right"])
+            self.assertNotIn("custom/mpris", main)
+            self.assertRegex(second["custom/mpris"]["exec"], r"/mpris-marquee\.sh 50$")
+        self.assertEqual(second["custom/mpris"]["rotate"], 90)
+
     def test_bar_limited_to_one_monitor_keeps_main_bar_complete(self):
         self.run_cli("bar", "second", "toggle")
         self.run_cli("bar", "second", "output", "DP-1")

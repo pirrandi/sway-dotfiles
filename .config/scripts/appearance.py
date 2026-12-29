@@ -46,6 +46,8 @@ MEDIA = ["custom/mpris"]
 SESSION = ["custom/vpn", "network", "sway/language", "clock", "tray"]
 MAIN_LEFT = ["custom/ctx-workspaces", "sway/mode", "sway/window"]
 NOT_ROTATED = {"tray"}
+# Characters of the current track shown on the second bar, which has room to spare
+WIDE_TRACK = 50
 
 
 class AppearanceError(Exception):
@@ -170,6 +172,9 @@ def waybar_config(settings):
         if vertical:
             rotate = 90 if bar["position"] == "left" else 270
             config |= {m: {"rotate": rotate} for m in [*left, *right] if m not in NOT_ROTATED}
+        if name == "second":
+            track = config.setdefault("custom/mpris", {})
+            track["exec"] = f"{SCRIPTS / 'mpris-marquee.sh'} {WIDE_TRACK}"
         result.append(config)
     return json.dumps(result, indent=2, ensure_ascii=False) + "\n"
 

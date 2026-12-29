@@ -1,6 +1,7 @@
 #!/bin/bash
 # Waybar custom/mpris: shows the active MPRIS player and scrolls the
 # artist/title horizontally when it doesn't fit in WIDTH chars.
+# Usage: mpris-marquee.sh [width]
 #
 # Event-driven: `playerctl --follow` pushes one line per status/metadata change,
 # so this loop only wakes up to advance the marquee on long titles, and idles
@@ -14,7 +15,7 @@
 # guards: we check the parent is still alive, and the idle heartbeat re-render
 # makes writes fail with SIGPIPE once waybar's end of the pipe is gone.
 
-WIDTH=22
+WIDTH=${1:-22}
 GAP="   ·   "
 DELAY=0.4
 HEARTBEAT=60
