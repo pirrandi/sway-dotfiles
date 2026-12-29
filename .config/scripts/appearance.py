@@ -265,7 +265,12 @@ def reload_desktop(files, changed):
         sessions = run("tmux", "list-sessions", "-F", "#{session_name}")
         for session in sessions.stdout.splitlines() if sessions else []:
             run(str(CONFIG / "tmux/ssh-status.sh"), session)
-    # Alacritty watches its imported file; wofi, swaylock and nvim read theirs on start.
+    if "alacritty.toml" in changed:
+        # Windows opened before the import existed only watch the main config
+        main_config = CONFIG / "alacritty/alacritty.toml"
+        if main_config.is_file():
+            os.utime(main_config)
+    # wofi, swaylock and nvim read their file on start.
 
 
 def apply(settings, reload=True, force=False):

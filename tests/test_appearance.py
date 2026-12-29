@@ -18,7 +18,7 @@ class AppearanceTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.config = self.tmp / "config"
-        for name in ("themes", "sway", "waybar", "scripts"):
+        for name in ("themes", "sway", "waybar", "scripts", "alacritty"):
             shutil.copytree(
                 REPO / ".config" / name, self.config / name, ignore=shutil.ignore_patterns("current", "ctx-binds.conf")
             )
@@ -205,6 +205,15 @@ class AppearanceTest(unittest.TestCase):
             subprocess.run([shutil.which("python3"), str(SCRIPT), *args], env=env, check=True)
             self.assertIn("client.focused", log.read_text())
             self.assertIn("bar-launch.sh", log.read_text())
+
+    def test_theme_change_wakes_terminals_that_only_watch_the_main_config(self):
+        main = self.config / "alacritty/alacritty.toml"
+        os.utime(main, (1, 1))
+        content = main.read_text()
+        self.run_cli("bar", "main", "size", "30")
+        self.run_cli("theme", "gruvbox")
+        self.assertGreater(main.stat().st_mtime, 1)
+        self.assertEqual(main.read_text(), content)
 
     def test_launcher_is_not_matched_by_the_waybar_signal(self):
         # Keybindings run `pkill -RTMIN+1 waybar`, which matches any name containing it
