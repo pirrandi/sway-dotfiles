@@ -11,6 +11,7 @@ generate_binds() {
     echo "# Contextos - generado automáticamente" > "$BINDS_FILE"
     local i=1
     while IFS= read -r ctx; do
+        echo "#? Cambiar al contexto ${ctx}" >> "$BINDS_FILE"
         echo "bindsym \$mod+F${i} exec ~/.config/scripts/ctx-switch.sh ${ctx}" >> "$BINDS_FILE"
         i=$((i+1))
     done < "$CONTEXTS_FILE"

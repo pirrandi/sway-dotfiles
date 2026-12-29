@@ -1,49 +1,55 @@
 * {
     font-family: "JetBrainsMono Nerd Font", monospace;
-    font-size: 13px;
     border: none;
     border-radius: 0;
     min-height: 0;
 }
 
 window#waybar {
-    background-color: #111111;
-    color: #dddddd;
-    border-bottom: 1px solid #222222;
+    background-color: {{bg_dark}};
+    color: {{fg}};
 }
+
+window#waybar.top { border-bottom: 1px solid {{surface}}; }
+window#waybar.bottom { border-top: 1px solid {{surface}}; }
+window#waybar.left { border-right: 1px solid {{surface}}; }
+window#waybar.right { border-left: 1px solid {{surface}}; }
+
+window#waybar.main * { font-size: {{main_font}}px; }
+window#waybar.second * { font-size: {{second_font}}px; }
 
 /* Workspaces */
 #workspaces button {
     padding: 0 8px;
     background: transparent;
-    color: #777777;
+    color: {{muted}};
 }
 
 #workspaces button.focused,
 #workspaces button.active {
-    color: #ffffff;
-    background: #222222;
+    color: {{fg_bright}};
+    background: {{surface}};
 }
 
 #workspaces button.urgent {
-    color: #cc3333;
+    color: {{red}};
 }
 
 #workspaces button:hover {
-    background: #1a1a1a;
-    color: #ffffff;
+    background: {{surface}};
+    color: {{fg_bright}};
 }
 
 /* Mode (resize, etc) */
 #mode {
-    color: #dddddd;
-    background: #222222;
+    color: {{fg}};
+    background: {{surface}};
     padding: 0 8px;
 }
 
 /* Window title */
 #window {
-    color: #888888;
+    color: {{subtle}};
     padding: 0 8px;
 }
 
@@ -62,7 +68,7 @@ window#waybar {
 #clock,
 #tray {
     padding: 0 10px;
-    color: #aaaaaa;
+    color: {{subtle}};
 }
 
 /* Hover genérico */
@@ -76,66 +82,66 @@ window#waybar {
 #custom-mpris:hover,
 #network:hover,
 #clock:hover {
-    color: #ffffff;
-    background: #1a1a1a;
+    color: {{fg_bright}};
+    background: {{surface}};
 }
 
 #custom-mpris.playing {
-    color: #33cc66;
+    color: {{green}};
 }
 
 #custom-mpris.paused {
-    color: #666666;
+    color: {{muted}};
 }
 
 /* Estados especiales */
 #battery.charging {
-    color: #aaaaaa;
+    color: {{subtle}};
 }
 
 #battery.warning:not(.charging) {
-    color: #cc9900;
+    color: {{yellow}};
 }
 
 #battery.critical:not(.charging) {
-    color: #cc3333;
+    color: {{red}};
 }
 
 #temperature.critical {
-    color: #cc3333;
+    color: {{red}};
 }
 
 #network.disconnected {
-    color: #cc3333;
+    color: {{red}};
 }
 
 #custom-llm.idle {
-    color: #666666;
+    color: {{muted}};
 }
 
 #custom-llm.generating {
-    color: #33cc66;
+    color: {{green}};
 }
 
 #custom-llm.error {
-    color: #cc3333;
+    color: {{red}};
 }
 
 #custom-vpn.connected {
-    color: #33cc66;
+    color: {{green}};
 }
 
 #custom-vpn.disconnected {
-    color: #666666;
+    color: {{muted}};
 }
 
 #pulseaudio.muted {
-    color: #444444;
+    color: {{muted}};
 }
 
 #bluetooth.disabled,
 #bluetooth.off {
-    color: #444444;
+    color: {{muted}};
 }
 
 #tray {
@@ -154,12 +160,14 @@ window#waybar {
     color: #da7756;
 }
 
+
 #custom-ctx-workspaces {
-    color: #aaaaaa;
+    color: {{accent}};
     padding: 0 10px;
 }
 
-#custom-ctx-workspaces {
-    color: #aaaaaa;
-    padding: 0 10px;
+/* Barras verticales: el texto va rotado, así que el padding cambia de eje */
+window#waybar.left .module,
+window#waybar.right .module {
+    padding: 8px 0;
 }

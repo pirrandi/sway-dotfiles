@@ -1,32 +1,6 @@
 {
-    "height": 28,
-    "spacing": 8,
-    // With the default fixed-center, waybar keeps a (even empty) center block
-    // pinned mid-bar and caps each side at half the width, which squeezed
-    // sway/language down to "…". sway/window lives on the left for the same reason.
-    "fixed-center": false,
-    "modules-left": [
-        "custom/ctx-workspaces",
-        "sway/mode",
-        "sway/window"
-    ],
-    "modules-right": [
-        "custom/claude",
-        "custom/llm",
-        "cpu",
-        "memory",
-        "temperature",
-        "backlight",
-        "battery",
-        "bluetooth",
-        "pulseaudio",
-        "custom/mpris",
-        "custom/vpn",
-        "network",
-        "sway/language",
-        "clock",
-        "tray"
-    ],
+    // Definición de los módulos. Qué barra los muestra, su posición y su tamaño los
+    // decide ~/.config/scripts/appearance.py, que genera themes/current/waybar.json.
     "sway/mode": {
         "format": " {}"
     },

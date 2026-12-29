@@ -9,9 +9,6 @@ height=100
 max-visible=5
 
 # Estilo
-background-color=#111111
-text-color=#cccccc
-border-color=#333333
 border-size=1
 border-radius=0
 
@@ -22,24 +19,8 @@ font=JetBrainsMono Nerd Font 11
 default-timeout=5000
 ignore-timeout=0
 
-# Urgencia baja
-[urgency=low]
-background-color=#111111
-text-color=#888888
-border-color=#222222
-
-# Urgencia normal
-[urgency=normal]
-background-color=#111111
-text-color=#cccccc
-border-color=#333333
-
-# Urgencia crítica
-[urgency=critical]
-background-color=#1a0000
-text-color=#cc3333
-border-color=#cc3333
-default-timeout=0
+# Colores y urgencias del tema activo, generados por ~/.config/scripts/appearance.py
+include=~/.config/themes/current/mako.conf
 
 # Modo No Molestar — toggle desde el menú de addons (Supr+space)
 [mode=dnd]

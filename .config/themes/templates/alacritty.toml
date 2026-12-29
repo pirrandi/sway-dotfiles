@@ -1,0 +1,57 @@
+[colors.primary]
+background        = "{{bg}}"
+foreground        = "{{fg}}"
+dim_foreground    = "{{subtle}}"
+bright_foreground = "{{fg_bright}}"
+
+[colors.cursor]
+text   = "{{bg}}"
+cursor = "{{subtle}}"
+
+[colors.vi_mode_cursor]
+text   = "{{bg}}"
+cursor = "{{accent}}"
+
+[colors.selection]
+background = "{{surface}}"
+text       = "{{fg}}"
+
+[colors.search.matches]
+background = "{{border}}"
+foreground = "{{fg}}"
+
+[colors.search.focused_match]
+background = "{{accent3}}"
+foreground = "{{on_accent}}"
+
+[colors.footer_bar]
+background = "{{surface}}"
+foreground = "{{fg}}"
+
+[colors.normal]
+black   = "{{ansi_black}}"
+red     = "{{ansi_red}}"
+green   = "{{ansi_green}}"
+yellow  = "{{ansi_yellow}}"
+blue    = "{{ansi_blue}}"
+magenta = "{{ansi_magenta}}"
+cyan    = "{{ansi_cyan}}"
+white   = "{{ansi_white}}"
+
+[colors.bright]
+black   = "{{ansi_bright_black}}"
+red     = "{{ansi_bright_red}}"
+green   = "{{ansi_bright_green}}"
+yellow  = "{{ansi_bright_yellow}}"
+blue    = "{{ansi_bright_blue}}"
+magenta = "{{ansi_bright_magenta}}"
+cyan    = "{{ansi_bright_cyan}}"
+white   = "{{ansi_bright_white}}"
+
+[[colors.indexed_colors]]
+index = 16
+color = "{{accent3}}"
+
+[[colors.indexed_colors]]
+index = 17
+color = "{{accent2}}"

@@ -4,27 +4,27 @@
 }
 
 window {
-    background-color: #111111;
-    border: 1px solid #333333;
+    background-color: {{bg}};
+    border: 1px solid {{accent}};
 }
 
 #input {
-    background-color: #1a1a1a;
-    color: #cccccc;
+    background-color: {{surface}};
+    color: {{fg}};
     border: none;
-    border-bottom: 1px solid #333333;
+    border-bottom: 1px solid {{border}};
     border-radius: 0;
     padding: 8px 12px;
     margin: 0;
 }
 
 #input:focus {
-    border-bottom: 1px solid #555555;
+    border-bottom: 1px solid {{accent}};
     box-shadow: none;
 }
 
 #inner-box {
-    background-color: #111111;
+    background-color: {{bg}};
 }
 
 #outer-box {
@@ -32,26 +32,26 @@ window {
 }
 
 #scroll {
-    background-color: #111111;
+    background-color: {{bg}};
 }
 
 #entry {
     padding: 6px 12px;
-    color: #888888;
+    color: {{subtle}};
     border-radius: 0;
 }
 
 #entry:selected {
-    background-color: #1a1a1a;
-    color: #cccccc;
+    background-color: {{surface}};
+    color: {{fg}};
 }
 
 #text {
-    color: #888888;
+    color: {{subtle}};
 }
 
 #text:selected {
-    color: #cccccc;
+    color: {{fg}};
 }
 
 #img {

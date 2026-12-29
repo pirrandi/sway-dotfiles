@@ -1,0 +1,191 @@
+"""Tests for .config/scripts/appearance.py, run against a throwaway config dir."""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPT = REPO / ".config/scripts/appearance.py"
+
+
+class AppearanceTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.config = self.tmp / "config"
+        for name in ("themes", "sway", "waybar", "scripts"):
+            shutil.copytree(
+                REPO / ".config" / name, self.config / name, ignore=shutil.ignore_patterns("current")
+            )
+        self.current = self.config / "themes/current"
+
+    def run_cli(self, *args, ok=True):
+        # No PATH to sway/mako/tmux and no session: nothing outside tmp is touched.
+        env = {
+            "HOME": str(self.tmp),
+            "XDG_CONFIG_HOME": str(self.config),
+            "PATH": "/nonexistent",
+        }
+        result = subprocess.run(
+            [shutil.which("python3"), str(SCRIPT), *args], env=env, capture_output=True, text=True
+        )
+        if ok:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0)
+        return result
+
+    def bars(self):
+        return json.loads((self.current / "waybar.json").read_text())
+
+    def test_every_theme_renders_every_template_without_leftover_tokens(self):
+        themes = self.run_cli("theme").stdout.split()
+        themes = [t for t in themes if t not in ("*",)]
+        self.assertEqual(set(themes), {"carbonfox", "catppuccin-mocha", "gruvbox", "rose-pine"})
+        templates = {p.name for p in (REPO / ".config/themes/templates").iterdir()}
+        for theme in themes:
+            self.run_cli("theme", theme)
+            for name in templates:
+                text = (self.current / name).read_text()
+                self.assertNotIn("{{", text, f"{theme}/{name}")
+            self.assertEqual(json.loads((self.current / "settings.json").read_text())["theme"], theme)
+
+    def test_unknown_theme_fails_and_keeps_current_state(self):
+        self.run_cli("theme", "gruvbox")
+        before = {p.name: p.read_text() for p in self.current.iterdir() if p.is_file()}
+        self.assertIn("nope", self.run_cli("theme", "nope", ok=False).stderr)
+        self.assertEqual(before, {p.name: p.read_text() for p in self.current.iterdir() if p.is_file()})
+
+    def test_only_main_bar_by_default(self):
+        self.run_cli("apply")
+        (bar,) = self.bars()
+        self.assertEqual((bar["name"], bar["position"], bar["height"]), ("main", "top", 28))
+        self.assertIn("cpu", bar["modules-right"])
+
+    def test_second_bar_toggles_on_and_off(self):
+        self.run_cli("bar", "second", "toggle")
+        main, second = self.bars()
+        self.assertEqual((second["name"], second["position"]), ("second", "bottom"))
+        self.assertIn("cpu", second["modules-right"])
+        self.assertNotIn("cpu", main["modules-right"])
+        self.run_cli("bar", "second", "toggle")
+        self.assertEqual([b["name"] for b in self.bars()], ["main"])
+
+    def test_horizontal_bar_uses_height_and_vertical_uses_width_and_rotation(self):
+        self.run_cli("bar", "second", "toggle")
+        for position in ("top", "bottom", "left", "right"):
+            self.run_cli("bar", "second", "position", position)
+            self.run_cli("bar", "second", "size", "40")
+            second = self.bars()[1]
+            vertical = position in ("left", "right")
+            self.assertEqual(second["position"], position)
+            self.assertEqual(second["width" if vertical else "height"], 40)
+            self.assertNotIn("height" if vertical else "width", second)
+            self.assertEqual("rotate" in second.get("cpu", {}), vertical)
+
+    def test_bar_limited_to_one_monitor_keeps_main_bar_complete(self):
+        self.run_cli("bar", "second", "toggle")
+        self.run_cli("bar", "second", "output", "DP-1")
+        main, second = self.bars()
+        self.assertEqual(second["output"], ["DP-1"])
+        self.assertNotIn("output", main)
+        self.assertIn("cpu", main["modules-right"])
+
+    def test_invalid_bar_values_are_rejected(self):
+        self.run_cli("apply")
+        before = self.bars()
+        for args in (("position", "middle"), ("size", "5"), ("size", "big"), ("size", "500")):
+            self.run_cli("bar", "main", *args, ok=False)
+        self.run_cli("bar", "main", "toggle", ok=False)
+        self.assertEqual(self.bars(), before)
+
+    def test_bar_settings_survive_theme_change(self):
+        self.run_cli("bar", "main", "position", "bottom")
+        self.run_cli("theme", "rose-pine")
+        self.assertEqual(self.bars()[0]["position"], "bottom")
+
+    def test_corrupt_settings_fall_back_to_defaults(self):
+        self.current.mkdir(exist_ok=True)
+        for broken in ("{not json", "[]", '{"theme": 3, "bars": {"main": {"position": "x", "size": null}}}'):
+            (self.current / "settings.json").write_text(broken)
+            self.run_cli("apply")
+            self.assertEqual(self.bars()[0]["position"], "top")
+
+    def test_every_keybinding_is_listed_with_a_description(self):
+        rows = self.run_cli("keys", "--print").stdout.splitlines()
+        self.assertTrue(rows)
+        text = "\n".join(rows)
+        for expected in ("Super+Return", "Super+1-0", "Super+Shift+1-0", "Super+I", "Super+Shift+D", "Super+Shift+B"):
+            self.assertRegex(text, rf"(?m)^{re.escape(expected)}\s{{2,}}\S")
+        self.assertNotIn("(sin descripción)", text)
+
+    def test_undocumented_binding_is_shown_with_its_command(self):
+        (self.config / "sway/config.d/zz.conf").write_text("bindsym $mod+F11 exec foo --bar\n")
+        self.assertRegex(self.run_cli("keys", "--print").stdout, r"Super\+F11\s+.*exec foo --bar")
+
+    def run_menu(self, *answers):
+        """Drive the menu with a fake wofi that answers in order, then cancels."""
+        fake = self.tmp / "bin"
+        fake.mkdir(exist_ok=True)
+        (self.tmp / "answers").write_text("".join(a + "\n" for a in answers))
+        (fake / "wofi").write_text(
+            f"#!{shutil.which('python3')}\n"
+            "import sys, pathlib\n"
+            "options = sys.stdin.read().splitlines()\n"
+            f"path = pathlib.Path({str(self.tmp / 'answers')!r})\n"
+            "answer, *rest = path.read_text().splitlines() or ['']\n"
+            "path.write_text(''.join(r + '\\n' for r in rest))\n"
+            "assert not options or not answer or answer in options, (answer, options)\n"
+            "print(answer)\n"
+        )
+        (fake / "wofi").chmod(0o755)
+        env = {"HOME": str(self.tmp), "XDG_CONFIG_HOME": str(self.config), "PATH": str(fake)}
+        result = subprocess.run(
+            [shutil.which("python3"), str(SCRIPT)], env=env, capture_output=True, text=True
+        )
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertEqual((self.tmp / "answers").read_text(), "")
+
+    def test_menu_changes_theme_and_bars(self):
+        self.run_menu(
+            "○ Tema: Gruvbox",
+            "Segunda barra: desactivada →",
+            "○ Posición: Izquierda",
+            "Tamaño exacto… (actual: 28px)",
+            "50",
+            "← Volver",
+            "Barra principal: arriba, 28px →",
+            "○ Tamaño: Grande (34px)",
+        )
+        main, second = self.bars()
+        self.assertEqual((second["position"], second["width"], main["height"]), ("left", 50, 34))
+        self.assertEqual(json.loads((self.current / "settings.json").read_text())["theme"], "gruvbox")
+
+    def test_menu_ignores_an_invalid_exact_size(self):
+        self.run_menu("Barra principal: arriba, 28px →", "Tamaño exacto… (actual: 28px)", "999")
+        self.assertFalse((self.current / "waybar.json").exists())
+
+    def test_no_duplicate_keybindings(self):
+        seen = {}
+        mode = ""
+        for path in sorted((REPO / ".config/sway/config.d").glob("*.conf")):
+            for line in path.read_text().splitlines():
+                words = line.split()
+                if words[:1] == ["mode"]:
+                    mode = words[1]
+                elif words == ["}"]:
+                    mode = ""
+                elif words[:1] == ["bindsym"]:
+                    combo = next(w for w in words[1:] if not w.startswith("--"))
+                    key = (mode, frozenset(combo.lower().replace("mod1", "alt").split("+")))
+                    self.assertNotIn(key, seen, f"{combo} in {path.name}")
+                    seen[key] = path
+
+
+if __name__ == "__main__":
+    unittest.main()

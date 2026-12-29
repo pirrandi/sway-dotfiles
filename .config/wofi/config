@@ -13,3 +13,4 @@ insensitive=true
 allow_images=true
 image_size=16
 gtk_dark=true
+stylesheet=../themes/current/wofi.css
