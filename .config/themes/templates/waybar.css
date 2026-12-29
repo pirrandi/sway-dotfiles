@@ -162,7 +162,7 @@ window#waybar.second * { font-size: {{second_font}}px; }
 
 
 #custom-ctx-workspaces {
-    color: {{accent}};
+    color: {{subtle}};
     padding: 0 10px;
 }
 
