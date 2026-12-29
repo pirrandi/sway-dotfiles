@@ -1,0 +1,16 @@
+typeset -gA THEME=(
+  surface     '{{surface}}'
+  border      '{{border}}'
+  muted       '{{muted}}'
+  subtle      '{{subtle}}'
+  fg          '{{fg}}'
+  accent2     '{{accent2}}'
+  accent3     '{{accent3}}'
+  red         '{{red}}'
+  green       '{{green}}'
+  blue        '{{ansi_blue}}'
+  bright_blue '{{ansi_bright_blue}}'
+  magenta     '{{ansi_magenta}}'
+  cyan        '{{ansi_cyan}}'
+  dim         '{{ansi_bright_black}}'
+)

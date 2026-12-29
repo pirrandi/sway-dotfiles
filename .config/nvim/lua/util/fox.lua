@@ -13,6 +13,9 @@ function M.load(name, palette, syntax)
     local base = color(palette[key])
     palette[key] = { base = palette[key], bright = base:brighten(8):to_css(), dim = base:brighten(-12):to_css() }
   end
+  local config, override = require("nightfox.config"), require("nightfox.override")
+  config.reset()
+  override.reset()
   require("nightfox").setup({
     -- Own cache, so the real carbonfox never loads these colors
     options = { compile_path = vim.fn.stdpath("cache") .. "/nightfox-" .. name },
@@ -20,8 +23,11 @@ function M.load(name, palette, syntax)
     specs = { carbonfox = { syntax = syntax or {} } },
   })
   -- Not `:colorscheme carbonfox`: Vim ignores it while another one is loading
-  require("nightfox.config").set_fox("carbonfox")
+  config.set_fox("carbonfox")
   require("nightfox").load()
+  -- The options are global: leave none behind for a later `:colorscheme carbonfox`
+  config.reset()
+  override.reset()
   vim.g.colors_name = name
 end
 

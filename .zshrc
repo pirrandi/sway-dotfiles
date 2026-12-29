@@ -25,11 +25,8 @@ compinit -d ~/.cache/zcompdump
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 
-# Completion colors — LS_COLORS for files, carbonfox for headers and selection
+# LS_COLORS for files; the rest of the completion colors come from the theme
 eval "$(dircolors -b)"
-zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS} 'ma=48;2;42;42;42;1'
-zstyle ':completion:*:descriptions' format '%F{#78a9ff}-- %d --%f'
-zstyle ':completion:*:warnings' format '%F{#ee5396}-- no matches --%f'
 zstyle ':completion:*' group-name ''
 
 # Plugins directos (sin OMZ)
@@ -37,28 +34,8 @@ source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # Syntax highlighting — must load before history-substring-search
 source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-typeset -A ZSH_HIGHLIGHT_STYLES
-ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#ee5396'
-ZSH_HIGHLIGHT_STYLES[command]='fg=#25be6a'
-ZSH_HIGHLIGHT_STYLES[builtin]='fg=#25be6a'
-ZSH_HIGHLIGHT_STYLES[alias]='fg=#25be6a'
-ZSH_HIGHLIGHT_STYLES[function]='fg=#25be6a'
-ZSH_HIGHLIGHT_STYLES[precommand]='fg=#25be6a,italic'
-ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#be95ff'
-ZSH_HIGHLIGHT_STYLES[commandseparator]='fg=#be95ff'
-ZSH_HIGHLIGHT_STYLES[path]='fg=#78a9ff,underline'
-ZSH_HIGHLIGHT_STYLES[globbing]='fg=#33b1ff'
-ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#3ddbd9'
-ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#3ddbd9'
-ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#ff7eb6'
-ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#ff7eb6'
-ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]='fg=#33b1ff'
-ZSH_HIGHLIGHT_STYLES[redirection]='fg=#be95ff'
-ZSH_HIGHLIGHT_STYLES[comment]='fg=#6e6f70'
 
 source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
-HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#2a2a2a,fg=#f2f4f8,bold'
-HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='fg=#ee5396,bold'
 
 # Keybindings
 bindkey '^[[A' history-substring-search-up
@@ -86,14 +63,13 @@ bindkey '^[[1~' beginning-of-line
 bindkey '^[[4~' end-of-line
 bindkey '^[[3~' delete-char
 
-# Autosuggestions
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#525253'
+# fzf — minimal layout; the theme adds the colors
+FZF_BASE_OPTS="--height=40% --layout=reverse --border=rounded --info=inline-right \
+  --pointer='▌' --marker='▍' --prompt=' '"
+export FZF_DEFAULT_OPTS=$FZF_BASE_OPTS
 
-# fzf — carbonfox colors, minimal layout
-export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border=rounded --info=inline-right \
-  --pointer='▌' --marker='▍' --prompt=' ' \
-  --color=bg:-1,bg+:#2a2a2a,fg:#b6b8bb,fg+:#f2f4f8,hl:#78a9ff,hl+:#8cb6ff \
-  --color=border:#3c3c3c,prompt:#be95ff,pointer:#ff7eb6,marker:#25be6a,spinner:#3ddbd9,info:#7b7c7e,header:#7b7c7e"
+# Theme colors (highlighting, suggestions, completion, fzf); must load before p10k
+[[ -r ~/.config/themes/shell.zsh ]] && source ~/.config/themes/shell.zsh
 
 # fzf — Ctrl+R history search, Ctrl+T file picker, Alt+C cd
 command -v fzf >/dev/null && source <(fzf --zsh)

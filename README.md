@@ -77,7 +77,7 @@ Los workspaces se agrupan en **contextos** (`personal`, `work`, …). Cada conte
 
 `Super+Shift+D` abre el menú de apariencia. Todo se aplica al instante y se recuerda entre sesiones.
 
-- **Temas**: Carbonfox, Catppuccin Mocha, Green Screen (`#00ff00` sobre negro, casi monocromo), Gruvbox, Phosphor (casi negro, con acento verde), Rosé Pine y VT220 (terminal clásica: fósforo verde sobre negro, sin imagen de fondo). Cambian los colores de Sway, Waybar, Wofi, Mako, Swaylock, Alacritty, tmux y Neovim (en las ventanas de Neovim nuevas), y recolorean el wallpaper.
+- **Temas**: Carbonfox, Catppuccin Mocha, Green Screen (`#00ff00` sobre negro, casi monocromo), Gruvbox, Phosphor (casi negro, con acento verde), Rosé Pine y VT220 (terminal clásica: fósforo verde sobre negro, sin imagen de fondo). Cambian los colores de Sway, Waybar, Wofi, Mako, Swaylock, Alacritty, tmux, la shell (prompt, resaltado, autocompletado y fzf) y Neovim, y recolorean el wallpaper. Las terminales abiertas se actualizan en el siguiente prompt; Neovim, en las ventanas nuevas.
 - **Barras**: la principal y una segunda opcional (`Super+Shift+B`), cada una con su posición (arriba, abajo, izquierda, derecha), tamaño y monitor. Si la segunda está en todos los monitores, se lleva los módulos del sistema y el reproductor.
 
 También desde la terminal:
@@ -200,7 +200,7 @@ Al entrar por SSH o mosh, `.zshrc` abre directamente la sesión `phone` agrupada
 
 ## Tema e iconos
 
-El tema por defecto es **carbonfox** ([nightfox.nvim](https://github.com/EdenEast/nightfox.nvim)). El prompt de Powerlevel10k, el resaltado de zsh, fzf, bat, delta (diffs de git), lazygit y Discord todavía lo usan siempre: no siguen al selector de temas. Fondo `#161616`, texto `#f2f4f8`, acento azul `#78a9ff`, rosa `#ff7eb6`, verde `#25be6a` y rojo `#ee5396`.
+El tema por defecto es **carbonfox** ([nightfox.nvim](https://github.com/EdenEast/nightfox.nvim)). bat, delta (diffs de git), lazygit y Discord todavía lo usan siempre: no siguen al selector de temas. Fondo `#161616`, texto `#f2f4f8`, acento azul `#78a9ff`, rosa `#ff7eb6`, verde `#25be6a` y rojo `#ee5396`.
 
 La barra de tmux, el prompt y fzf usan iconos de **Nerd Font v3**, así que la terminal tiene que usar una Nerd Font (el instalador trae JetBrainsMono Nerd Font para Alacritty). Desde el teléfono:
 

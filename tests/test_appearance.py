@@ -215,11 +215,43 @@ class AppearanceTest(unittest.TestCase):
         self.run_cli("theme", "carbonfox")
         self.assertIn(f'output * bg "{image}" fill', (self.current / "sway.conf").read_text())
 
+    def test_neovim_scheme_exists_for_every_theme(self):
+        from_plugins = {"carbonfox", "catppuccin-mocha", "gruvbox", "rose-pine"}
+        own = {p.stem for p in (REPO / ".config/nvim/colors").glob("*.lua")}
+        for path in (REPO / ".config/themes/palettes").glob("*.toml"):
+            scheme = re.search(r'(?m)^nvim = "(.+)"', path.read_text())[1]
+            self.assertIn(scheme, from_plugins | own, path.name)
+
+    @unittest.skipUnless(shutil.which("zsh"), "zsh not installed")
+    def test_open_shell_follows_theme_changes(self):
+        self.run_cli("theme", "gruvbox")
+        cli = f"PATH=/nonexistent {shutil.which('python3')} {SCRIPT}"
+        script = f"""
+            FZF_BASE_OPTS='--height=40%'
+            source {self.config}/themes/shell.zsh
+            show() {{ print -r -- "$THEME[green] $ZSH_HIGHLIGHT_STYLES[command] ${{(M)FZF_DEFAULT_OPTS:#*$THEME[surface]*}}" }}
+            show
+            {cli} theme vt220
+            _theme_precmd; show
+            _theme_load || print unchanged
+        """
+        env = {"HOME": str(self.tmp), "XDG_CONFIG_HOME": str(self.config), "PATH": os.environ["PATH"]}
+        result = subprocess.run(["zsh", "-fc", script], env=env, capture_output=True, text=True)
+        self.assertEqual(result.stderr, "")
+        lines = [line for line in result.stdout.splitlines() if line.startswith(("#", "unchanged"))]
+        self.assertEqual(len(lines), 3)
+        self.assertTrue(lines[0].startswith("#b8bb26 fg=#b8bb26 --height=40%"), lines[0])
+        self.assertTrue(lines[1].startswith("#41d867 fg=#41d867 --height=40%"), lines[1])
+        self.assertEqual(lines[2], "unchanged")
+
     def test_theme_change_wakes_terminals_that_only_watch_the_main_config(self):
         main = self.config / "alacritty/alacritty.toml"
         os.utime(main, (1, 1))
         content = main.read_text()
+        self.run_cli("apply")
+        os.utime(main, (1, 1))
         self.run_cli("bar", "main", "size", "30")
+        self.assertEqual(main.stat().st_mtime, 1)
         self.run_cli("theme", "gruvbox")
         self.assertGreater(main.stat().st_mtime, 1)
         self.assertEqual(main.read_text(), content)
