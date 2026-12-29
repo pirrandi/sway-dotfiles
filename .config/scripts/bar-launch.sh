@@ -1,15 +1,22 @@
 #!/bin/bash
 # (Re)start Waybar with the generated config. Runs on every sway (re)load and
 # whenever appearance.py changes a bar; the lock serializes overlapping calls.
+#
+# The file name must not contain "waybar": keybindings run `pkill -RTMIN+1 waybar`,
+# which would also match, and kill, this script halfway through a restart.
 CURRENT="${XDG_CONFIG_HOME:-$HOME/.config}/themes/current"
 
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/waybar-launch.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/bar-launch.lock"
 flock 9
 
 if [ ! -f "$CURRENT/waybar.json" ] || [ ! -f "$CURRENT/waybar.css" ]; then
     # First run: sway has already read its config without the theme, so reload it
     # too. That queues one more launch, which waits for the lock.
-    "$(dirname "$0")/appearance.py" apply
+    if ! "$(dirname "$0")/appearance.py" apply; then
+        # Keep whatever bar is running instead of replacing it with a broken one
+        notify-send -u critical "Barra" "No se pudo generar el tema; ejecuta appearance.py apply para ver el error"
+        exit 1
+    fi
 fi
 
 for i in {1..30}; do

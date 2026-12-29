@@ -20,7 +20,7 @@ class AppearanceTest(unittest.TestCase):
         self.config = self.tmp / "config"
         for name in ("themes", "sway", "waybar", "scripts"):
             shutil.copytree(
-                REPO / ".config" / name, self.config / name, ignore=shutil.ignore_patterns("current")
+                REPO / ".config" / name, self.config / name, ignore=shutil.ignore_patterns("current", "ctx-binds.conf")
             )
         self.current = self.config / "themes/current"
 
@@ -102,6 +102,8 @@ class AppearanceTest(unittest.TestCase):
         for args in (("position", "middle"), ("size", "5"), ("size", "big"), ("size", "500")):
             self.run_cli("bar", "main", *args, ok=False)
         self.run_cli("bar", "main", "toggle", ok=False)
+        self.run_cli("bar", "second", "toggle", "off", ok=False)
+        self.run_cli("bar", "main", "output", "", ok=False)
         self.assertEqual(self.bars(), before)
 
     def test_bar_settings_survive_theme_change(self):
@@ -169,6 +171,64 @@ class AppearanceTest(unittest.TestCase):
     def test_menu_ignores_an_invalid_exact_size(self):
         self.run_menu("Barra principal: arriba, 28px →", "Tamaño exacto… (actual: 28px)", "999")
         self.assertFalse((self.current / "waybar.json").exists())
+
+    def test_menu_survives_a_broken_palette(self):
+        (self.config / "themes/palettes/broken.toml").write_text("name = ")
+        self.run_menu("○ Tema: broken (archivo inválido)", "○ Tema: Gruvbox")
+        self.assertEqual(json.loads((self.current / "settings.json").read_text())["theme"], "gruvbox")
+
+    def test_concurrent_toggles_are_not_lost(self):
+        self.run_cli("apply")
+        env = {"HOME": str(self.tmp), "XDG_CONFIG_HOME": str(self.config), "PATH": "/nonexistent"}
+        command = [shutil.which("python3"), str(SCRIPT), "bar", "second", "toggle"]
+        for count in (7, 8):  # odd: ends enabled; 7 + 8 is odd again
+            running = [subprocess.Popen(command, env=env, stderr=subprocess.PIPE) for _ in range(count)]
+            for process in running:
+                self.assertEqual(process.communicate()[1], b"")
+                self.assertEqual(process.returncode, 0)
+            self.assertEqual(len(self.bars()), 2)
+
+    def fake_swaymsg(self):
+        log = self.tmp / "swaymsg.log"
+        log.write_text("")
+        fake = self.tmp / "bin"
+        fake.mkdir(exist_ok=True)
+        (fake / "swaymsg").write_text(f'#!/bin/sh\necho "$*" >> "{log}"\n')
+        (fake / "swaymsg").chmod(0o755)
+        return log, {"HOME": str(self.tmp), "XDG_CONFIG_HOME": str(self.config), "PATH": str(fake)}
+
+    def test_reapplying_an_unchanged_theme_reloads_again(self):
+        log, env = self.fake_swaymsg()
+        self.run_cli("theme", "gruvbox")
+        for args in (["apply"], ["theme", "gruvbox"]):
+            log.write_text("")
+            subprocess.run([shutil.which("python3"), str(SCRIPT), *args], env=env, check=True)
+            self.assertIn("client.focused", log.read_text())
+            self.assertIn("bar-launch.sh", log.read_text())
+
+    def test_launcher_is_not_matched_by_the_waybar_signal(self):
+        # Keybindings run `pkill -RTMIN+1 waybar`, which matches any name containing it
+        config = (self.config / "sway/config.d/autostart.conf").read_text()
+        launcher = re.search(r"exec_always \S*/(\S+launch\S*)", config)[1]
+        self.assertNotIn("waybar", launcher)
+        self.assertTrue((REPO / ".config/scripts" / launcher).is_file())
+
+    def test_launcher_keeps_the_running_bar_if_generation_fails(self):
+        shutil.rmtree(self.config / "themes/palettes")
+        fake = self.tmp / "bin"
+        fake.mkdir()
+        log = self.tmp / "calls.log"
+        for name in ("pkill", "pgrep", "waybar", "notify-send"):
+            (fake / name).write_text(f'#!/bin/sh\necho {name} >> "{log}"\nexit 1\n')
+            (fake / name).chmod(0o755)
+        env = {
+            "HOME": str(self.tmp), "XDG_CONFIG_HOME": str(self.config), "XDG_RUNTIME_DIR": str(self.tmp),
+            "PATH": f"{fake}:/usr/bin",
+        }  # fmt: skip
+        # The appearance.py call finds no sway: its socket is not in this environment
+        result = subprocess.run([str(self.config / "scripts/bar-launch.sh")], env=env, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(log.read_text().split(), ["notify-send"])
 
     def test_no_duplicate_keybindings(self):
         seen = {}

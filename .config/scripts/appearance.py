@@ -7,6 +7,7 @@ arguments for the wofi menu, or with --help for the command line.
 """
 
 import argparse
+import fcntl
 import json
 import os
 import re
@@ -14,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from contextlib import contextmanager
 from pathlib import Path
 
 HOME = Path.home()
@@ -57,6 +59,24 @@ def theme_names():
     return sorted(p.stem for p in (THEMES / "palettes").glob("*.toml"))
 
 
+def load_palette(theme):
+    try:
+        palette = tomllib.loads((THEMES / "palettes" / f"{theme}.toml").read_text())
+        palette["name"], palette["nvim"], palette["colors"], palette["ansi"]
+    except (OSError, ValueError, KeyError) as error:
+        raise AppearanceError(f"paleta {theme} inválida: {error}") from error
+    return palette
+
+
+@contextmanager
+def locked():
+    """Serialize load → change → apply: quick repeats of a shortcut run in parallel."""
+    CURRENT.mkdir(parents=True, exist_ok=True)
+    with open(CURRENT / ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def valid_size(value):
     return type(value) is int and SIZE_MIN <= value <= SIZE_MAX
 
@@ -92,8 +112,10 @@ def set_bar(settings, name, key, value):
     if key == "toggle":
         if name == "main":
             raise AppearanceError("la barra principal no se puede desactivar")
+        if value is not None:
+            raise AppearanceError("toggle no lleva valor")
         bar["enabled"] = not bar["enabled"]
-    elif value is None:
+    elif not value:
         raise AppearanceError(f"falta el valor de {key}")
     elif key == "position":
         if value not in POSITIONS:
@@ -105,6 +127,9 @@ def set_bar(settings, name, key, value):
             raise AppearanceError(f"tamaño inválido: {value} (entre {SIZE_MIN} y {SIZE_MAX})")
         bar["size"] = size
     elif key == "output":
+        # Allowed, since the monitor may just be unplugged, but a typo hides the bar
+        if value != "all" and (connected := outputs()) and value not in connected:
+            print(f"aviso: {value} no está conectado (hay {', '.join(connected)})", file=sys.stderr)
         bar["output"] = value
 
 
@@ -185,14 +210,14 @@ def render_wallpaper(theme, palette):
 def render(settings):
     """All generated files as {name: text}. Raises before anything is written."""
     theme = settings["theme"]
+    palette = load_palette(theme)
     try:
-        palette = tomllib.loads((THEMES / "palettes" / f"{theme}.toml").read_text())
         values = dict(palette["colors"])
         values |= {f"ansi_{k}": v for k, v in palette["ansi"].items()}
         values |= {f"{k}.bare": v.lstrip("#") for k, v in values.items()}
         values["nvim"] = palette["nvim"]
         values["wallpaper"] = render_wallpaper(theme, palette)
-    except (OSError, tomllib.TOMLDecodeError, KeyError) as error:
+    except (OSError, KeyError, AttributeError, TypeError) as error:
         raise AppearanceError(f"paleta {theme} inválida: {error}") from error
     for name, bar in settings["bars"].items():
         # Same proportion as the original 13px text in a 28px bar
@@ -232,7 +257,7 @@ def reload_desktop(files, changed):
             if line and not line.startswith("#"):
                 run("swaymsg", line)
     if changed & {"waybar.json", "waybar.css"}:
-        run("swaymsg", "exec", str(SCRIPTS / "waybar-launch.sh"))
+        run("swaymsg", "exec", str(SCRIPTS / "bar-launch.sh"))
     if "mako.conf" in changed:
         run("makoctl", "reload")
     if "tmux.conf" in changed:
@@ -243,7 +268,8 @@ def reload_desktop(files, changed):
     # Alacritty watches its imported file; wofi, swaylock and nvim read theirs on start.
 
 
-def apply(settings, reload=True):
+def apply(settings, reload=True, force=False):
+    """Write what changed and reload the programs that use it (all of them if forced)."""
     files = render(settings)
     CURRENT.mkdir(parents=True, exist_ok=True)
     changed = set()
@@ -256,7 +282,14 @@ def apply(settings, reload=True):
         tmp.replace(path)
         changed.add(name)
     if reload:
-        reload_desktop(files, changed)
+        reload_desktop(files, set(files) if force else changed)
+
+
+def set_theme(name):
+    with locked():
+        settings = load_settings()
+        settings["theme"] = name
+        apply(settings, force=True)
 
 
 # --- Shortcuts --------------------------------------------------------------
@@ -344,6 +377,10 @@ def wofi(prompt, options, width=420, height=420):
     return result.stdout.strip() or None
 
 
+def notify(error):
+    run("notify-send", "Apariencia", str(error), "-t", "4000")
+
+
 def mark(selected):
     return "●" if selected else "○"
 
@@ -387,14 +424,15 @@ def bar_menu(name):
         else:
             action = actions[choice]
         try:
-            set_bar(settings, name, *action)
+            with locked():
+                settings = load_settings()
+                set_bar(settings, name, *action)
+                # Changing a hidden bar is a request to see it
+                if action[0] != "toggle":
+                    settings["bars"][name]["enabled"] = True
+                apply(settings)
         except AppearanceError as error:
-            run("notify-send", "Apariencia", str(error), "-t", "2500")
-            continue
-        # Changing a hidden bar is a request to see it
-        if action[0] != "toggle":
-            bar["enabled"] = True
-        apply(settings)
+            notify(error)
 
 
 def menu():
@@ -402,7 +440,10 @@ def menu():
         settings = load_settings()
         actions = {}
         for theme in theme_names():
-            label = tomllib.loads((THEMES / "palettes" / f"{theme}.toml").read_text())["name"]
+            try:
+                label = load_palette(theme)["name"]
+            except AppearanceError:
+                label = f"{theme} (archivo inválido)"
             actions[f"{mark(theme == settings['theme'])} Tema: {label}"] = ("theme", theme)
         for name, label in BAR_NAMES.items():
             bar = settings["bars"][name]
@@ -415,8 +456,10 @@ def menu():
             return
         kind, value = action
         if kind == "theme":
-            settings["theme"] = value
-            apply(settings)
+            try:
+                set_theme(value)
+            except AppearanceError as error:
+                notify(error)
         elif kind == "keys":
             show_shortcuts()
             return
@@ -447,26 +490,28 @@ def main():
     regen.add_argument("--no-reload", action="store_true", help="no recargar los programas abiertos")
     args = parser.parse_args()
 
-    settings = load_settings()
     if args.command in (None, "menu"):
         menu()
     elif args.command == "theme" and args.name is None:
+        active = load_settings()["theme"]
         for name in theme_names():
-            print("*" if name == settings["theme"] else " ", name)
+            print("*" if name == active else " ", name)
     elif args.command == "theme":
         if args.name not in theme_names():
             raise AppearanceError(f"tema desconocido: {args.name} (hay {', '.join(theme_names())})")
-        settings["theme"] = args.name
-        apply(settings)
+        set_theme(args.name)
     elif args.command == "bar":
-        set_bar(settings, args.bar, args.key, args.value)
-        apply(settings)
+        with locked():
+            settings = load_settings()
+            set_bar(settings, args.bar, args.key, args.value)
+            apply(settings)
     elif args.command == "keys" and args.print:
         print("\n".join(shortcut_lines()))
     elif args.command == "keys":
         show_shortcuts()
     elif args.command == "apply":
-        apply(settings, reload=not args.no_reload)
+        with locked():
+            apply(load_settings(), reload=not args.no_reload, force=True)
 
 
 if __name__ == "__main__":
