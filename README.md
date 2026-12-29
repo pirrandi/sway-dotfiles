@@ -54,7 +54,7 @@ El instalador es interactivo: **primero pregunta todo, muestra un resumen y solo
 2. Descarga Powerlevel10k.
 3. Crea un symlink en `~/.config/` para cada carpeta de `.config/` del repositorio, además de `~/.zshrc` y `~/.p10k.zsh`. Si ya existe una carpeta real, la respalda como `*.bak`.
 4. Crea `output.conf` a partir de la plantilla y genera los atajos de contexto.
-5. Descarga el wallpaper y, si corresponde, los plugins de LazyVim.
+5. Descarga el wallpaper, genera el tema y, si corresponde, los plugins de LazyVim.
 
 Cada paso muestra su progreso; la salida completa queda en `~/.cache/sway-dotfiles-install.log`. Si un paso falla, se muestran las últimas líneas del log.
 
@@ -73,7 +73,30 @@ Los workspaces se agrupan en **contextos** (`personal`, `work`, …). Cada conte
 - Se crean nuevos desde el menú `Super+Ctrl+W`, que también regenera los atajos `Super+F1-Fn`.
 - La barra muestra los workspaces del contexto activo: `personal: ●1 ○2 ○3`.
 
+## Apariencia: temas y barras
+
+`Super+Shift+D` abre el menú de apariencia. Todo se aplica al instante y se recuerda entre sesiones.
+
+- **Temas**: Carbonfox, Catppuccin Mocha, Gruvbox y Rosé Pine. Cambian los colores de Sway, Waybar, Wofi, Mako, Swaylock, Alacritty, tmux y Neovim (en las ventanas de Neovim nuevas), y recolorean el wallpaper.
+- **Barras**: la principal y una segunda opcional (`Super+Shift+B`), cada una con su posición (arriba, abajo, izquierda, derecha), tamaño y monitor. Si la segunda está en todos los monitores, se lleva los módulos del sistema y el reproductor.
+
+También desde la terminal:
+
+```bash
+~/.config/scripts/appearance.py theme gruvbox
+~/.config/scripts/appearance.py bar second toggle
+~/.config/scripts/appearance.py bar second position left   # top, bottom, left, right
+~/.config/scripts/appearance.py bar main size 34           # píxeles, de 20 a 80
+~/.config/scripts/appearance.py bar second output DP-1     # all: todos los monitores
+```
+
+**Agregar un tema**: copia un archivo de `.config/themes/palettes/` y cambia sus colores; aparece solo en el menú. Para usar un wallpaper propio en un tema, guárdalo como `~/Pictures/wallpapers/<tema>.png` (o `.jpg`).
+
+Los colores se editan en `palettes/` y su uso en `templates/`; `themes/current/` se genera y no se versiona. Después de editar: `appearance.py apply`. Tests: `python3 -m unittest discover -s tests`.
+
 ## Atajos
+
+**`Super+I` muestra y busca todos los atajos de Sway.** La lista sale de los comentarios `#?` de `.config/sway/config.d/`, así que un atajo nuevo aparece solo.
 
 `Super` es la tecla Windows.
 
@@ -114,6 +137,9 @@ Los workspaces se agrupan en **contextos** (`personal`, `work`, …). Cada conte
 | `Super+Shift+S` | Captura de un área solo al portapapeles |
 | `Super+Ctrl+S` | Captura de un área → editor swappy |
 | `Super+Shift+V` | Historial del portapapeles |
+| `Super+I` | Ver y buscar atajos |
+| `Super+Shift+D` | Apariencia: tema y barras |
+| `Super+Shift+B` | Mostrar u ocultar la segunda barra |
 | `Super+Space` | Complementos: filtro de luz azul, historial del portapapeles (activar o borrar), no molestar |
 | `Super+Shift+A` | Elegir salida de audio |
 | `Super+Ctrl+Space` | Cambiar distribución de teclado (us / latam) |
@@ -174,7 +200,7 @@ Al entrar por SSH o mosh, `.zshrc` abre directamente la sesión `phone` agrupada
 
 ## Tema e iconos
 
-Todo usa la paleta **carbonfox** ([nightfox.nvim](https://github.com/EdenEast/nightfox.nvim)): Neovim, Alacritty, tmux, el prompt de Powerlevel10k, el resaltado de zsh, fzf, bat, delta (diffs de git) y lazygit. Fondo `#161616`, texto `#f2f4f8`, acento azul `#78a9ff`, rosa `#ff7eb6`, verde `#25be6a` y rojo `#ee5396`.
+El tema por defecto es **carbonfox** ([nightfox.nvim](https://github.com/EdenEast/nightfox.nvim)). El prompt de Powerlevel10k, el resaltado de zsh, fzf, bat, delta (diffs de git), lazygit y Discord todavía lo usan siempre: no siguen al selector de temas. Fondo `#161616`, texto `#f2f4f8`, acento azul `#78a9ff`, rosa `#ff7eb6`, verde `#25be6a` y rojo `#ee5396`.
 
 La barra de tmux, el prompt y fzf usan iconos de **Nerd Font v3**, así que la terminal tiene que usar una Nerd Font (el instalador trae JetBrainsMono Nerd Font para Alacritty). Desde el teléfono:
 
@@ -192,7 +218,7 @@ Sin una Nerd Font los iconos se ven como cuadros o signos de interrogación.
 | Contextos | `~/.config/scripts/contexts.txt` (no versionado) |
 | Perfiles de VPN (WireGuard) | `~/.config/scripts/vpn-profiles.txt`, uno por línea (no versionado) |
 | Límite del historial del portapapeles | `.config/cliphist/config` |
-| Sensor de temperatura | `hwmon-path-abs` en `.config/waybar/config.jsonc` |
+| Sensor de temperatura | `hwmon-path-abs` en `.config/waybar/modules.jsonc` |
 | Distribuciones de teclado | `.config/sway/config.d/input.conf` |
 | Plugins de Neovim | `.config/nvim/lua/plugins/` |
 
@@ -205,8 +231,9 @@ Sin una Nerd Font los iconos se ven como cuadros o signos de interrogación.
 ├── .zshrc / .p10k.zsh
 └── .config/
     ├── sway/         # config + config.d/ (atajos, tema, inicio, entrada)
-    ├── waybar/       # barra y estilos
-    ├── scripts/      # contextos, capturas, audio, VPN, módulos de la barra
+    ├── waybar/       # definición de los módulos de la barra
+    ├── themes/       # palettes/ (un archivo por tema) y templates/
+    ├── scripts/      # appearance.py (temas, barras, atajos), contextos, capturas, audio, VPN, módulos de la barra
     ├── nvim/         # LazyVim
     ├── tmux/         # tema, attach.sh (sesión main), ssh-status.sh (barra roja por SSH)
     ├── bat/  git/  lazygit/   # carbonfox; git/ solo visual (delta), sin datos de usuario

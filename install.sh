@@ -24,6 +24,7 @@ PKGS_BASE=(
   pipewire wireplumber pavucontrol playerctl blueman
   xdg-desktop-portal xdg-desktop-portal-wlr nwg-look gnome-themes-extra
   zsh zsh-autosuggestions zsh-history-substring-search zsh-syntax-highlighting
+  imagemagick  # recolorea el wallpaper según el tema
   git curl wget jq python eza fzf ripgrep fd bat zoxide git-delta base-devel
   earlyoom systembus-notify
   bubblewrap socat  # sandbox de claude-work (failIfUnavailable)
@@ -336,6 +337,9 @@ if [ ! -f "$HOME/Pictures/wallpaper.jpg" ]; then
   step "Descargando wallpaper" wget -q -O "$HOME/Pictures/wallpaper.jpg" \
     https://raw.githubusercontent.com/vyrx-dev/Wallpapers/master/monochrome/monochrome-headless.jpg
 fi
+
+# Después del wallpaper: los temas lo recolorean. Conserva el tema ya elegido.
+step "Generando el tema" "$HOME/.config/scripts/appearance.py" apply
 
 if selected "$C_NVIM"; then
   step "Instalando plugins de LazyVim" nvim --headless "+Lazy! sync" +qa
